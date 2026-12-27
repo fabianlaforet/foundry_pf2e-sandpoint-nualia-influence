@@ -1,43 +1,81 @@
+
 name: Build and release Foundry module
+
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release-Version"
+        required: true
+        default: "v0.1.0"
+        type: string
+
 permissions:
   contents: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
+
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
       - name: Test rules and client simulation
         run: node --test tests/*.test.mjs
+
       - name: Build module assets
         run: |
           python3 - <<'PY'
           import json, os, pathlib, re, zipfile
+
           root = pathlib.Path(".")
-          repo, tag = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REF_NAME"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          tag = os.environ["RELEASE_TAG"]
+
           if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
               raise SystemExit("Use vMAJOR.MINOR.PATCH")
-          dest = pathlib.Path("build"); dest.mkdir(exist_ok=True)
+
+          dest = pathlib.Path("build")
+          dest.mkdir(exist_ok=True)
+
           m = json.loads((root / "module.json").read_text())
-          m.update(version=tag[1:], url=f"https://github.com/{repo}",
-                   manifest=f"https://github.com/{repo}/releases/latest/download/module.json",
-                   download=f"https://github.com/{repo}/releases/download/{tag}/{m['id']}.zip")
+
+          m.update(
+              version=tag[1:],
+              url=f"https://github.com/{repo}",
+              manifest=f"https://github.com/{repo}/releases/latest/download/module.json",
+              download=f"https://github.com/{repo}/releases/download/{tag}/{m['id']}.zip"
+          )
+
           manifest = json.dumps(m, indent=2, ensure_ascii=False) + "\n"
           (dest / "module.json").write_text(manifest, encoding="utf-8")
-          with zipfile.ZipFile(dest / f"{m['id']}.zip","w",zipfile.ZIP_DEFLATED) as z:
+
+          with zipfile.ZipFile(dest / f"{m['id']}.zip", "w", zipfile.ZIP_DEFLATED) as z:
               z.writestr("module.json", manifest)
               for folder in ["scripts", "styles"]:
-                  for f in (root/folder).rglob("*"):
-                      if f.is_file(): z.write(f,f.as_posix())
-              for name in ["README.md","LICENSE"]:
-                  z.write(root/name,name)
+                  for f in (root / folder).rglob("*"):
+                      if f.is_file():
+                          z.write(f, f.as_posix())
+              for name in ["README.md", "LICENSE"]:
+                  z.write(root / name, name)
           PY
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/module.json build/pf2e-ritual-influence.zip --title "PF2e Ritual Influence $GITHUB_REF_NAME" --generate-notes
+        run: |
+          gh release create "$RELEASE_TAG" \
+            build/module.json \
+            build/pf2e-ritual-influence.zip \
+            --target "$GITHUB_SHA" \
+            --title "PF2e Ritual Influence $RELEASE_TAG" \
+            --generate-notes
