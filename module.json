@@ -1,0 +1,13 @@
+{
+  "id": "pf2e-ritual-influence",
+  "title": "PF2e Ritual Influence",
+  "description": "Chatgesteuerter Influence Encounter mit geheimen PF2e-Würfen, einmaligen DC-Auslösern und einem privaten SL-Journal.",
+  "version": "0.1.0",
+  "authors": [{"name": "Module Contributors"}],
+  "compatibility": {"minimum": "14", "maximum": "14"},
+  "relationships": {
+    "systems": [{"id": "pf2e", "type": "system", "compatibility": {"minimum": "8.0.0"}}]
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/ritual.css"]
+}
