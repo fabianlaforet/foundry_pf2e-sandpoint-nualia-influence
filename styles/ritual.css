@@ -18,3 +18,9 @@
 .ri-form .ri-field { display:flex; flex-direction:column; align-items:stretch; gap:.2rem; }
 .ri-form .ri-field:has(input[type=checkbox]) { flex-direction:row; align-items:center; }
 .ri-form textarea { width:100%; min-height:3rem; resize:vertical; }
+.ri-clue-options { display:flex; flex-direction:column; gap:.3rem; max-height:40vh; overflow-y:auto; }
+.ri-clue-option { display:flex; flex-direction:row; align-items:flex-start; gap:.5rem; border:1px solid var(--color-border-light-2,#777); border-radius:4px; padding:.45rem; cursor:pointer; }
+.ri-clue-option input { flex:none; margin-top:.15rem; }
+.ri-clue-option span { flex:1; min-width:0; }
+.ri-clue-list { margin:.25rem 0 .5rem; padding-left:1.2rem; }
+.ri-clue-list li { margin:.25rem 0; overflow-wrap:anywhere; }
